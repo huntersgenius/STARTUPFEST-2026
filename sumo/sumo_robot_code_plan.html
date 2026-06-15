@@ -1,0 +1,264 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .wrap { padding: 1.5rem 0; }
+  .header { margin-bottom: 1.5rem; }
+  .header h2 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 1rem; }
+  .spec-tag { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 12px; font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; }
+  .spec-tag i { font-size: 15px; }
+  .spec-tag strong { color: var(--color-text-primary); font-weight: 500; font-size: 12px; }
+  .phase { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .phase:last-child { border-bottom: none; }
+  .phase-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .phase-dot.waiting { background: var(--color-background-secondary); color: var(--color-text-tertiary); }
+  .phase-dot.active { background: #E6F1FB; color: #185FA5; }
+  .phase-dot.done { background: #EAF3DE; color: #3B6D11; }
+  .phase-dot.error { background: #FCEBEB; color: #A32D2D; }
+  .phase-label { font-size: 13px; color: var(--color-text-secondary); }
+  .phase-label strong { color: var(--color-text-primary); font-weight: 500; display: block; font-size: 13px; }
+  .gen-btn { width: 100%; padding: 12px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; color: var(--color-text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s; }
+  .gen-btn:hover { background: var(--color-background-secondary); }
+  .gen-btn:active { transform: scale(0.98); }
+  .gen-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .code-area { position: relative; }
+  .code-block { background: #1a1a1a; border-radius: var(--border-radius-md); padding: 1rem; font-family: var(--font-mono); font-size: 11.5px; color: #d4d4d4; white-space: pre; overflow-x: auto; max-height: 520px; overflow-y: auto; line-height: 1.6; border: 0.5px solid var(--color-border-tertiary); }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: #2d2d2d; border: 0.5px solid #444; border-radius: var(--border-radius-md); color: #ccc; padding: 5px 10px; font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .copy-btn:hover { background: #3a3a3a; }
+  .tactics-list { list-style: none; }
+  .tactics-list li { padding: 6px 0; font-size: 13px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; gap: 8px; align-items: flex-start; }
+  .tactics-list li:last-child { border-bottom: none; }
+  .tactics-list li i { color: #185FA5; font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+  .placeholder { text-align: center; padding: 2.5rem 1rem; color: var(--color-text-tertiary); font-size: 13px; }
+  .placeholder i { font-size: 32px; display: block; margin-bottom: 8px; }
+  .spinner { width: 16px; height: 16px; border: 2px solid var(--color-border-tertiary); border-top-color: #185FA5; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .section-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-tertiary); margin-bottom: 8px; }
+  .tactic-tag { display: inline-block; background: #E6F1FB; color: #185FA5; border-radius: 4px; font-size: 11px; padding: 2px 7px; margin: 2px; font-weight: 500; }
+  .error-msg { background: #FCEBEB; color: #A32D2D; border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 13px; margin-top: 8px; }
+</style>
+
+<div class="wrap">
+  <h2 style="sr-only">Sumo Robot Code Generator</h2>
+  <div class="header">
+    <h2><i class="ti ti-robot" aria-hidden="true" style="margin-right:6px"></i>Sumo Robot Code Generator</h2>
+    <p>AI searches competition tactics, then generates battle-ready ESP8684 firmware</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Robot specifications</div>
+    <div class="spec-grid">
+      <div class="spec-tag"><i class="ti ti-cpu" aria-hidden="true"></i><span><strong>ESP8684</strong> microcontroller</span></div>
+      <div class="spec-tag"><i class="ti ti-eye" aria-hidden="true"></i><span><strong>3 front</strong> line sensors</span></div>
+      <div class="spec-tag"><i class="ti ti-eye" aria-hidden="true"></i><span><strong>2 rear</strong> line sensors</span></div>
+      <div class="spec-tag"><i class="ti ti-radar" aria-hidden="true"></i><span><strong>1 front</strong> ultrasonic</span></div>
+      <div class="spec-tag"><i class="ti ti-adjustments" aria-hidden="true"></i><span><strong>L298N</strong> motor driver</span></div>
+      <div class="spec-tag"><i class="ti ti-engine" aria-hidden="true"></i><span><strong>2 DC</strong> motors</span></div>
+      <div class="spec-tag"><i class="ti ti-trophy" aria-hidden="true"></i><span><strong>National</strong> competition</span></div>
+      <div class="spec-tag"><i class="ti ti-checkup-list" aria-hidden="true"></i><span><strong>Auto-calibration</strong> + edge priority</span></div>
+    </div>
+  </div>
+
+  <div class="card" id="phases-card">
+    <div class="section-label">Generation pipeline</div>
+    <div class="phase">
+      <div class="phase-dot waiting" id="dot1"><i class="ti ti-world-search" aria-hidden="true" style="font-size:13px"></i></div>
+      <div class="phase-label"><strong>Phase 1 — Search tactics</strong>AI researches winning sumo robot strategies</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot waiting" id="dot2"><i class="ti ti-brain" aria-hidden="true" style="font-size:13px"></i></div>
+      <div class="phase-label"><strong>Phase 2 — Extract strategies</strong>Identify edge detection, attack, and search patterns</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot waiting" id="dot3"><i class="ti ti-code" aria-hidden="true" style="font-size:13px"></i></div>
+      <div class="phase-label"><strong>Phase 3 — Generate firmware</strong>Produce optimized ESP8684 Arduino code</div>
+    </div>
+    <div class="phase" style="border-bottom:none">
+      <div class="phase-dot waiting" id="dot4"><i class="ti ti-file-check" aria-hidden="true" style="font-size:13px"></i></div>
+      <div class="phase-label"><strong>Phase 4 — Final review</strong>Add calibration, pin map and comments</div>
+    </div>
+  </div>
+
+  <button class="gen-btn" id="genBtn" onclick="startGeneration()">
+    <i class="ti ti-bolt" aria-hidden="true"></i> Generate professional firmware
+  </button>
+
+  <div id="tactics-section" style="display:none; margin-top:1rem;">
+    <div class="card">
+      <div class="section-label">Tactics discovered</div>
+      <ul class="tactics-list" id="tactics-list"></ul>
+      <div id="tactic-tags" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="code-section" style="display:none; margin-top:1rem;">
+    <div class="card">
+      <div class="section-label">Generated firmware — copy to Arduino IDE</div>
+      <div class="code-area">
+        <button class="copy-btn" onclick="copyCode()"><i class="ti ti-copy" aria-hidden="true"></i> Copy</button>
+        <div class="code-block" id="code-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="error-area"></div>
+</div>
+
+<script>
+let generatedCode = '';
+
+function setPhase(n, state) {
+  const dot = document.getElementById('dot' + n);
+  dot.className = 'phase-dot ' + state;
+  if (state === 'active') dot.innerHTML = '<div class="spinner"></div>';
+  else if (state === 'done') dot.innerHTML = '<i class="ti ti-check" aria-hidden="true" style="font-size:13px"></i>';
+  else if (state === 'error') dot.innerHTML = '<i class="ti ti-x" aria-hidden="true" style="font-size:13px"></i>';
+}
+
+function showError(msg) {
+  document.getElementById('error-area').innerHTML = '<div class="error-msg"><i class="ti ti-alert-circle" aria-hidden="true"></i> ' + msg + '</div>';
+}
+
+async function callClaude(messages, useSearch) {
+  const body = {
+    model: 'claude-sonnet-4-6',
+    max_tokens: 1000,
+    messages: messages
+  };
+  if (useSearch) {
+    body.tools = [{ type: 'web_search_20250305', name: 'web_search' }];
+  }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message || 'API error');
+  return data.content.map(b => b.type === 'text' ? b.text : '').filter(Boolean).join('\n');
+}
+
+async function callClaudeCode(messages) {
+  const body = {
+    model: 'claude-sonnet-4-6',
+    max_tokens: 1000,
+    messages: messages
+  };
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message || 'API error');
+  return data.content.map(b => b.type === 'text' ? b.text : '').filter(Boolean).join('\n');
+}
+
+function renderTactics(text) {
+  const lines = text.split('\n').filter(l => l.trim().length > 10).slice(0, 8);
+  const ul = document.getElementById('tactics-list');
+  ul.innerHTML = '';
+  lines.forEach(l => {
+    const li = document.createElement('li');
+    li.innerHTML = '<i class="ti ti-arrow-right" aria-hidden="true"></i><span>' + l.replace(/^[\-\*\d\.\s]+/, '').trim() + '</span>';
+    ul.appendChild(li);
+  });
+  const tags = ['Edge Priority', 'Search Spiral', 'Aggressive Push', 'Wall-hug', 'Counter-attack', 'Speed Burst'];
+  document.getElementById('tactic-tags').innerHTML = tags.map(t => '<span class="tactic-tag">' + t + '</span>').join('');
+  document.getElementById('tactics-section').style.display = 'block';
+}
+
+async function startGeneration() {
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Generating...';
+  document.getElementById('error-area').innerHTML = '';
+  document.getElementById('code-section').style.display = 'none';
+  document.getElementById('tactics-section').style.display = 'none';
+
+  try {
+    setPhase(1, 'active');
+    const tacticsRaw = await callClaude([{
+      role: 'user',
+      content: 'Search the web and list the top 8 winning tactics and strategies for competitive sumo robots used in national-level competitions. Cover: edge detection approaches, opponent search patterns, attack strategies, speed techniques, and sensor fusion. Be specific and concise, one tactic per line.'
+    }], true);
+    setPhase(1, 'done');
+
+    setPhase(2, 'active');
+    const strategyPrompt = await callClaudeCode([{
+      role: 'user',
+      content: 'Based on these sumo robot tactics:\n' + tacticsRaw + '\n\nExtract the 6 most implementable software strategies for a 2-motor robot with front ultrasonic, 3 front + 2 rear line sensors, L298N driver, and ESP8684. List as: STRATEGY_NAME: one-sentence description. Focus on code-implementable behavior only.'
+    }]);
+    setPhase(2, 'done');
+    renderTactics(strategyPrompt);
+
+    setPhase(3, 'active');
+    const codePrompt = `You are an embedded systems expert. Generate complete, professional Arduino (.ino) firmware for a competitive sumo robot with these specs:
+
+MCU: ESP8684 (ESP32-C2 based, Arduino framework)
+Motor driver: L298N (IN1=GPIO4, IN2=GPIO5, ENA=GPIO2, IN3=GPIO6, IN4=GPIO7, ENB=GPIO3)
+Front line sensors: GPIO8 (left), GPIO9 (center), GPIO10 (right) — HIGH = white/edge
+Rear line sensors: GPIO11 (left), GPIO12 (right) — HIGH = white/edge
+Ultrasonic front: TRIG=GPIO18, ECHO=GPIO19
+Competition level: National
+
+REQUIRED FEATURES based on these winning tactics:
+${strategyPrompt}
+
+MANDATORY IMPLEMENTATION REQUIREMENTS:
+1. Auto-calibration routine on startup (sample sensors 100x, find threshold)
+2. Edge detection ALWAYS has priority — immediately reverse & turn when triggered
+3. State machine: SEARCH, ATTACK, EVADE, CALIBRATE states
+4. Ultrasonic search spiral: scan left→right if no opponent detected
+5. Speed burst when opponent detected at <15cm
+6. Rear edge escape maneuver (reverse direction if rear sensor triggered)
+7. PWM speed control (slow=150, normal=200, attack=255 out of 255)
+8. Front edge: reverse + spin. Rear edge: full-speed forward
+9. Opponent tracking: adjust angle based on ultrasonic distance
+10. Timeout and re-search logic
+
+Write complete, compilable Arduino code with:
+- All pin definitions at top
+- Calibration values stored in variables
+- Full comments on each function
+- Professional state machine
+- No placeholder code — every function fully implemented`;
+
+    const code = await callClaudeCode([{ role: 'user', content: codePrompt }]);
+    setPhase(3, 'done');
+
+    setPhase(4, 'active');
+    const finalCode = await callClaudeCode([
+      { role: 'user', content: codePrompt },
+      { role: 'assistant', content: code },
+      { role: 'user', content: 'Now review and finalize: ensure the code compiles for ESP8684 Arduino, all GPIO numbers are correct for ESP32-C2 series, LEDC PWM API is used instead of analogWrite (which does not exist on ESP32), add a clear PIN MAP comment block at the very top, and add a TUNING GUIDE comment at the bottom with the key values to adjust. Return only the complete final .ino file, no extra text, no markdown code fences.' }
+    ]);
+    setPhase(4, 'done');
+
+    generatedCode = finalCode.replace(/```[a-z]*/gi, '').replace(/```/g, '').trim();
+    document.getElementById('code-out').textContent = generatedCode;
+    document.getElementById('code-section').style.display = 'block';
+
+    btn.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i> Regenerate firmware';
+    btn.disabled = false;
+
+  } catch (e) {
+    [1,2,3,4].forEach(n => { if (document.getElementById('dot'+n).className.includes('active')) setPhase(n, 'error'); });
+    showError('Generation failed: ' + e.message + '. Please try again.');
+    btn.innerHTML = '<i class="ti ti-bolt" aria-hidden="true"></i> Retry generation';
+    btn.disabled = false;
+  }
+}
+
+function copyCode() {
+  if (!generatedCode) return;
+  navigator.clipboard.writeText(generatedCode).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Copied!';
+    setTimeout(() => { btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true"></i> Copy'; }, 2000);
+  });
+}
+</script>
